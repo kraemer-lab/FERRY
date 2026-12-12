@@ -766,7 +766,8 @@ Custom Build requires both the grant-only `build.customize` capability and the
 global `custom_builds_enabled` platform setting. Custom builds are disabled by
 default. An administrator enables them in platform settings and grants the
 capability to trusted users; users without both see only "Institutional Build"
-in the UI and receive a policy error from the API.
+in the UI and receive a policy error from the API. Remaining build-containment
+and scale work is recorded in [Deferred Work](deferred-work.md).
 
 ### Governance Lifecycle
 

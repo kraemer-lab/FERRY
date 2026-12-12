@@ -45,4 +45,5 @@ architecture-and-reference/cryptography
 architecture-and-reference/api
 architecture-and-reference/testing
 architecture-and-reference/ai-assistance
+architecture-and-reference/deferred-work
 ```
