@@ -636,6 +636,10 @@ def process_build(db: Session, build: BuildRequest) -> None:
 
     tag = f"{settings.image_registry_prefix}/{env.runtime}:{build.dependency_hash[:16]}"
 
+    policy = resolve_build_policy(
+        sandbox="sysbox-runc" if build.builder_type == "nextflow" else "host-daemon"
+    )
+
     existing = (
         db.query(ExecutionImage)
         .filter(
@@ -666,10 +670,16 @@ def process_build(db: Session, build: BuildRequest) -> None:
             build_transition_to(db, build, BuildRequestStatus.FAILED, detail)
             _return_bundle_to_draft(db, bundle, reason="build_failed", detail=detail)
             return
+        # The dependency hash includes the policy fingerprint, so a cache hit
+        # is an image produced under the same policy. Record the current policy
+        # and mark the hit rather than leaving provenance empty.
+        build.build_policy = {**policy.describe(), "cache_hit": True}
         log = (
             f"[{ts}] BUILD CACHE HIT\n"
             f"[build] builder={build.builder_type} runtime={env.runtime}\n"
             f"[build] hash={build.dependency_hash}\n"
+            f"[build] sandbox={policy.sandbox} network={policy.network_mode} "
+            f"limits_applied={policy.limits_applied}\n"
             f"[build] existing image: {existing.image_reference}\n"
             f"[build] Using cached execution image (id={existing.id})"
         )
@@ -685,13 +695,9 @@ def process_build(db: Session, build: BuildRequest) -> None:
         )
         return
 
-    policy = resolve_build_policy(
-        sandbox="sysbox-runc" if build.builder_type == "nextflow" else "host-daemon"
-    )
     # Record the environment the build actually runs in. This is provenance:
-    # the worker's settings, not the request's, are authoritative. A cache hit
-    # returns above without claiming a policy it did not apply.
-    build.build_policy = policy.describe()
+    # the worker's settings, not the request's, are authoritative.
+    build.build_policy = {**policy.describe(), "cache_hit": False}
     db.commit()
 
     build_start = _timestamp()
