@@ -78,6 +78,10 @@ docs/            Architecture (current state), security, cryptography, API, visi
 shared/          Shared schemas and types (not started)
 ```
 
+Deferred work is tracked in `docs/architecture-and-reference/deferred-work.md`.
+The GitHub issue list is kept clear; schedule an item by opening a new issue
+from that document.
+
 ### Intended architecture (from docs/)
 
 ```

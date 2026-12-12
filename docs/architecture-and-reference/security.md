@@ -360,7 +360,9 @@ Custom Build is disabled by default and requires both the global
 capability. When enabled, the Dockerfile must start from the selected
 environment's `${BASE_IMAGE}` (or a stage derived from it); `ADD` from a URL
 and arbitrary `FROM`/`COPY --from` images are rejected. The build still runs on
-the host daemon until the Sysbox build unification is delivered.
+the host daemon until the Sysbox build unification is delivered. The deferred
+containment work and its accepted residual are recorded in
+[Deferred Work](deferred-work.md#build-containment).
 
 Runtime images are provisioned by `bootstrap.sh` with the same
 `BUILD_NETWORK_MODE` where the build backend supports it (`none` or `host`).
